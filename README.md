@@ -10,6 +10,12 @@
 
 ## 安装
 
+### 方式一：直接下载安装（推荐）
+
+前往 [Releases](https://github.com/gp0119/alfred-currency-converter/releases/latest) 下载 `alfred-currency-converter.alfredworkflow`，双击即可导入 Alfred 使用。
+
+### 方式二：源码软链接安装（适合开发调试）
+
 将仓库克隆到本地，并软链接到 Alfred 的 workflows 目录：
 
 ```bash
