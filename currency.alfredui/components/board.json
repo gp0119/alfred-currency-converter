@@ -2,51 +2,84 @@
   "constraints": { "region": "right", "size": { "width": 292 } },
   "type": "view",
   "layout": "border",
-  "padding": 10,
+  "padding": 14,
   "spacing": 8,
   "cornerradius": 14,
   "background": "#FFFFFF",
   "components": [
     {
-      "constraints": { "region": "top" },
+      "constraints": { "region": "top", "size": { "height": 30 } },
       "type": "view",
       "layout": "border",
-      "padding": 7,
-      "spacing": 6,
-      "cornerradius": 9,
-      "background": "#F5F6F8",
+      "spacing": 8,
       "components": [
         {
-          "constraints": { "region": "left", "position": "centre", "size": { "width": 13, "height": 13 } },
-          "type": "imageview",
-          "resize": "fit",
-          "opacity": 0.4,
-          "image": { "type": "symbol", "src": "magnifyingglass" }
-        },
-        {
-          "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
-          "id": "searchField",
-          "type": "textfield",
-          "colour": "#0F172A",
-          "placeholder": "搜索币种 · ⌘F",
-          "placeholdercolour": "#94A3B8",
-          "bordered": false,
-          "background": null,
-          "focusring": false,
-          "textinsets": { "horizontal": 0, "vertical": 0 },
-          "font": { "size": 12 },
-          "events": [
+          "constraints": { "region": "centre" },
+          "type": "view",
+          "layout": "border",
+          "padding": 6,
+          "spacing": 6,
+          "cornerradius": 9,
+          "background": "#F5F6F8",
+          "components": [
             {
-              "triggers": "changed",
-              "action": { "type": "function", "src": "currencyList", "args": "filterdata" }
+              "constraints": { "region": "left", "position": "centre", "size": { "width": 13, "height": 13 } },
+              "type": "imageview",
+              "resize": "fit",
+              "opacity": 0.4,
+              "image": { "type": "symbol", "src": "magnifyingglass" }
             },
             {
-              "triggers": "actioned",
-              "action": {
-                "type": "script",
-                "src": "scripts/run.sh",
-                "args": ["finish", "{var:session_id}", "{value:currencyList.selected.uid}"]
-              }
+              "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+              "id": "searchField",
+              "type": "textfield",
+              "colour": "#0F172A",
+              "placeholder": "搜索币种 · ⌘F",
+              "placeholdercolour": "#94A3B8",
+              "bordered": false,
+              "background": null,
+              "focusring": false,
+              "textinsets": { "horizontal": 0, "vertical": 0 },
+              "font": { "size": 12 },
+              "events": [
+                {
+                  "triggers": "changed",
+                  "action": { "type": "function", "src": "currencyList", "args": "filterdata" }
+                },
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/run.sh",
+                    "args": ["finish", "{var:session_id}", "{value:currencyList.selected.uid}"]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "constraints": { "region": "right", "position": "centre", "size": { "width": 30, "height": 30 } },
+          "type": "view",
+          "layout": "stack",
+          "cornerradius": 9,
+          "background": "#F5F6F8",
+          "components": [
+            {
+              "constraints": { "position": "centre", "size": { "width": 30, "height": 30 } },
+              "id": "closeBtn",
+              "type": "button",
+              "bordered": false,
+              "font": { "size": 12, "weight": "medium" },
+              "contenttintcolour": "#475569",
+              "image": { "type": "symbol", "src": "xmark" },
+              "tooltip": "关闭窗口 (Esc)",
+              "events": [
+                {
+                  "triggers": "actioned",
+                  "action": { "type": "function", "src": "mainWindow", "args": "close" }
+                }
+              ]
             }
           ]
         }
