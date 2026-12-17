@@ -1,0 +1,36 @@
+# Currency Converter (Alfred 6 UI)
+
+使用 Alfred 6 原生 **Alfred UI Toolkit** 构建的高颜值实时汇率换算面板，支持 **36 种全球主流货币**、**多币种实时对照榜单**、**30 天 ECB 汇率走势曲线图**与**智能算式输入**。
+
+## 环境要求
+
+- macOS
+- Alfred 6（支持 Alfred UI Toolkit）
+- Node.js 18+（零第三方依赖）
+
+## 安装
+
+将仓库克隆到本地，并软链接到 Alfred 的 workflows 目录：
+
+```bash
+git clone https://github.com/gp0119/alfred-currency-converter.git
+ln -s "$(pwd)/alfred-currency-converter" "$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences/workflows/alfred-currency-converter"
+```
+
+## 触发方式
+
+- **关键词**：`cc`（可带参数，如 `cc 100 usd`、`cc $49.9`、`cc 500日元换美元`、`cc 199*3 eur cny`）
+- **Universal Action**：在任意应用中选中价格文本（如 `$299.00`、`¥12000`），通过 Universal Action 直接唤起并自动解析币种与金额
+- **Hotkey**：可在工作流中绑定自定义快捷键一键唤起
+
+## 核心快捷键
+
+- `↩`：复制换算结果并关闭窗口（可在配置中开启自动粘贴）
+- `⌘⇧↩`：复制完整换算式（如 `100 USD = 670.73 CNY`）并关闭
+- `⌘C` / `⌘⇧C`：仅复制数值 / 仅复制完整换算式（不关闭窗口）
+- `⌘S`：一键互换源货币与目标货币
+- `↑` / `↓`：在右侧多币种榜单中切换目标货币并实时更新 30 天走势图
+- `⌘F`：搜索币种（支持代码、中文名、英文名及常见别名）
+- `⌘L`：返回并聚焦金额输入框
+- `⌘R`：强制刷新实时汇率与历史走势
+- `⌘?`：查看快捷键与智能输入速查卡

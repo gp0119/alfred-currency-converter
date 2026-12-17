@@ -1,0 +1,16 @@
+{
+  "constraints": { "region": "bottom" },
+  "type": "view",
+  "layout": "border",
+  "components": [
+    {
+      "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal", "insets": { "left": 4 } },
+      "id": "statusLabel",
+      "type": "label",
+      "text": "↩ 复制并关闭  ·  ⌘S 互换  ·  ⌘F 搜索  ·  ↑↓ 切换币种",
+      "colour": "#94A3B8",
+      "font": { "size": 11 },
+      "linebreak": "truncatetail"
+    }
+  ]
+}

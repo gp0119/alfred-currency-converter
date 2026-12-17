@@ -1,0 +1,120 @@
+{
+  "bundleid": "com.local.alfredui.currencyconverter",
+  "iconpath": "../icon.png",
+  "log": {
+    "level": "info",
+    "internal": true
+  },
+  "variablesconfig": {
+    "launch_args": { "src": "args[0]", "default": "", "scriptenv": true },
+    "default_from": { "src": "variable", "default": "USD", "scriptenv": true },
+    "default_to": { "src": "variable", "default": "CNY", "scriptenv": true },
+    "pinned_currencies": {
+      "src": "variable",
+      "default": "CNY,USD,HKD,JPY,EUR,GBP,SGD,KRW,AUD,CAD,CHF,TWD,MOP,THB,MYR,NZD",
+      "scriptenv": true
+    },
+    "session_id": { "default": "", "scriptenv": true },
+    "copy_plain": { "default": "", "scriptenv": true },
+    "copy_formula": { "default": "", "scriptenv": true }
+  },
+  "window": {
+    "id": "mainWindow",
+    "title": "汇率换算",
+    "appearance": "light",
+    "borderless": true,
+    "cornerradius": 18,
+    "movablebybackground": true,
+    "blur": false,
+    "background": "#F5F6F8",
+    "size": { "width": 800, "height": 468 },
+    "minsize": { "width": 760, "height": 440 },
+    "padding": 0,
+    "root": {
+      "type": "view",
+      "appearance": "light",
+      "layout": "border",
+      "background": "#F5F6F8",
+      "padding": 14,
+      "spacing": 8,
+      "shortcuts": [
+        {
+          "shortcut": "⎋",
+          "action": { "type": "function", "src": "mainWindow", "args": "close" }
+        },
+        {
+          "shortcut": "↑",
+          "action": { "type": "function", "src": "currencyList", "args": "selectprevious" }
+        },
+        {
+          "shortcut": "↓",
+          "action": { "type": "function", "src": "currencyList", "args": "selectnext" }
+        },
+        {
+          "shortcut": "⌘F",
+          "action": {
+            "type": "json",
+            "src": { "update": { "ids": { "searchField": { "focus": true } } } }
+          }
+        },
+        {
+          "shortcut": "⌘L",
+          "action": {
+            "type": "json",
+            "src": { "update": { "ids": { "amountField": { "focus": true } } } }
+          }
+        },
+        {
+          "shortcut": "⌘⇧C",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": ["copy", "{var:session_id}", "formula"]
+          }
+        },
+        {
+          "shortcut": "⌘⇧↩",
+          "action": {
+            "type": "json",
+            "src": {
+              "finish": {
+                "args": "{var:copy_formula}"
+              }
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "triggers": "preload",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": ["init", "{var:launch_args}"]
+          }
+        },
+        {
+          "triggers": "quit",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": ["cleanup", "{var:session_id}"]
+          }
+        }
+      ],
+      "components": [
+        {
+          "constraints": { "region": "centre" },
+          "type": "view",
+          "layout": "border",
+          "spacing": 12,
+          "components": [
+            "{file:components/converter.json}",
+            "{file:components/board.json}"
+          ]
+        },
+        "{file:components/footer.json}"
+      ]
+    }
+  }
+}

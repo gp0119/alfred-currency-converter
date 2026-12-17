@@ -1,0 +1,158 @@
+{
+  "constraints": { "region": "right", "size": { "width": 292 } },
+  "type": "view",
+  "layout": "border",
+  "padding": 10,
+  "spacing": 8,
+  "cornerradius": 14,
+  "background": "#FFFFFF",
+  "components": [
+    {
+      "constraints": { "region": "top" },
+      "type": "view",
+      "layout": "border",
+      "padding": 7,
+      "spacing": 6,
+      "cornerradius": 9,
+      "background": "#F5F6F8",
+      "components": [
+        {
+          "constraints": { "region": "left", "position": "centre", "size": { "width": 13, "height": 13 } },
+          "type": "imageview",
+          "resize": "fit",
+          "opacity": 0.4,
+          "image": { "type": "symbol", "src": "magnifyingglass" }
+        },
+        {
+          "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+          "id": "searchField",
+          "type": "textfield",
+          "colour": "#0F172A",
+          "placeholder": "搜索币种 · ⌘F",
+          "placeholdercolour": "#94A3B8",
+          "bordered": false,
+          "background": null,
+          "focusring": false,
+          "textinsets": { "horizontal": 0, "vertical": 0 },
+          "font": { "size": 12 },
+          "events": [
+            {
+              "triggers": "changed",
+              "action": { "type": "function", "src": "currencyList", "args": "filterdata" }
+            },
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "scripts/run.sh",
+                "args": ["finish", "{var:session_id}", "{value:currencyList.selected.uid}"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "constraints": { "region": "centre" },
+      "id": "currencyList",
+      "type": "dataview",
+      "placeholder": "未找到匹配的货币",
+      "spacing": 2,
+      "behaviour": {
+        "selection": { "wrap": "vertical" }
+      },
+      "shortcuts": [
+        {
+          "shortcut": "↩",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": ["finish", "{var:session_id}", "{value:currencyList.selected.uid}"]
+          }
+        }
+      ],
+      "events": [
+        {
+          "triggers": "changed",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": ["select", "{var:session_id}", "{value:self.selected.uid}"]
+          }
+        }
+      ],
+      "cell": {
+        "height": 44,
+        "init": {
+          "cellRoot.background": null,
+          "cellCode.colour": "#0F172A",
+          "cellName.colour": "#94A3B8",
+          "cellAmount.colour": "#0F172A"
+        },
+        "selected": {
+          "cellRoot.background": "#EFFAF5",
+          "cellCode.colour": "#065F46",
+          "cellName.colour": "#059669",
+          "cellAmount.colour": "#064E3B"
+        },
+        "root": {
+          "id": "cellRoot",
+          "type": "view",
+          "layout": "border",
+          "padding": 6,
+          "spacing": 8,
+          "cornerradius": 9,
+          "components": [
+            {
+              "constraints": { "region": "left", "position": "centre", "size": { "width": 26, "height": 26 } },
+              "id": "cellFlag",
+              "type": "label",
+              "textalign": "centre",
+              "font": { "size": 19 }
+            },
+            {
+              "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+              "type": "view",
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 1,
+              "components": [
+                {
+                  "id": "cellCode",
+                  "type": "label",
+                  "colour": "#0F172A",
+                  "font": { "size": 13, "weight": "semibold" }
+                },
+                {
+                  "id": "cellName",
+                  "type": "label",
+                  "font": { "size": 10 },
+                  "colour": "#94A3B8",
+                  "linebreak": "truncatetail"
+                }
+              ]
+            },
+            {
+              "constraints": { "region": "right", "position": "centre" },
+              "id": "cellAmount",
+              "type": "label",
+              "colour": "#0F172A",
+              "font": { "size": 13, "weight": "semibold", "monospaced": true },
+              "textalign": "right"
+            }
+          ]
+        }
+      },
+      "data": {
+        "type": "basic",
+        "filter": {
+          "type": "basic",
+          "args": "match",
+          "match": "{value:searchField.text}",
+          "matchmode": "wordmatchanyorder"
+        },
+        "src": []
+      }
+    }
+  ]
+}
