@@ -2,6 +2,8 @@
 
 使用 Alfred 6 原生 **Alfred UI Toolkit** 构建的高颜值实时汇率换算面板，支持 **36 种全球主流货币**、**多币种实时对照榜单**、**30 天 ECB 汇率走势曲线图**与**智能算式输入**。
 
+![Currency Converter 预览](./assets/screenshot.png)
+
 ## 环境要求
 
 - macOS
