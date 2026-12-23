@@ -12,6 +12,82 @@ function formatPer100(val) {
  * Supports smooth hover scrubbing + click-to-pin to inspect any day's 100-unit exchange rate.
  */
 export function renderTrendChartHtml(history) {
+  if (history?.loading) {
+    return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .loading-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .skeleton-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .pill {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.8px solid #E2E8F0;
+    border-top-color: #059669;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 0.9; }
+  }
+</style>
+</head>
+<body>
+<div class="loading-wrap">
+  <svg class="skeleton-svg" viewBox="0 0 400 136" preserveAspectRatio="none">
+    <line x1="8" y1="28" x2="388" y2="28" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 5"/>
+    <line x1="8" y1="114" x2="388" y2="114" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 5"/>
+    <path d="M 8 82 C 58 68, 92 92, 146 72 C 198 54, 242 84, 294 64 C 334 48, 362 66, 388 56" fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <div class="pill"><span class="spinner"></span><span>加载走势中...</span></div>
+</div>
+</body>
+</html>`;
+  }
+
   const supported = Boolean(history?.supported && Array.isArray(history.points) && history.points.length >= 2);
   const payload = supported
     ? {

@@ -5,18 +5,44 @@
     "level": "info",
     "internal": true
   },
+  "pulse": {
+    "src": "scripts/run.sh",
+    "args": [
+      "load-history",
+      "{var:session_id}"
+    ],
+    "interval": 0
+  },
   "variablesconfig": {
-    "launch_args": { "src": "args[0]", "default": "", "scriptenv": true },
-    "default_from": { "src": "variable", "default": "USD", "scriptenv": true },
-    "default_to": { "src": "variable", "default": "CNY", "scriptenv": true },
-    "pinned_currencies": {
-      "src": "variable",
-      "default": "CNY,USD,HKD,JPY,EUR,GBP,SGD,KRW,AUD,CAD,CHF,TWD,MOP,THB,MYR,NZD",
+    "from_value": {
+      "default": "USD"
+    },
+    "to_value": {
+      "default": "CNY"
+    },
+    "draft_from": {
+      "default": "USD"
+    },
+    "draft_to": {
+      "default": "CNY"
+    },
+    "launch_args": {
+      "src": "args[0]",
+      "default": "",
       "scriptenv": true
     },
-    "session_id": { "default": "", "scriptenv": true },
-    "copy_plain": { "default": "", "scriptenv": true },
-    "copy_formula": { "default": "", "scriptenv": true }
+    "session_id": {
+      "default": "",
+      "scriptenv": true
+    },
+    "copy_plain": {
+      "default": "",
+      "scriptenv": true
+    },
+    "copy_formula": {
+      "default": "",
+      "scriptenv": true
+    }
   },
   "window": {
     "id": "mainWindow",
@@ -27,8 +53,14 @@
     "movablebybackground": true,
     "blur": false,
     "background": "#F5F6F8",
-    "size": { "width": 800, "height": 468 },
-    "minsize": { "width": 760, "height": 440 },
+    "size": {
+      "width": 520,
+      "height": 468
+    },
+    "minsize": {
+      "width": 520,
+      "height": 440
+    },
     "padding": 0,
     "root": {
       "type": "view",
@@ -39,29 +71,65 @@
       "spacing": 8,
       "shortcuts": [
         {
-          "shortcut": "⎋",
-          "action": { "type": "function", "src": "mainWindow", "args": "close" }
-        },
-        {
-          "shortcut": "↑",
-          "action": { "type": "function", "src": "currencyList", "args": "selectprevious" }
-        },
-        {
-          "shortcut": "↓",
-          "action": { "type": "function", "src": "currencyList", "args": "selectnext" }
-        },
-        {
-          "shortcut": "⌘F",
+          "shortcut": "⌘S",
           "action": {
-            "type": "json",
-            "src": { "update": { "ids": { "searchField": { "focus": true } } } }
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": [
+              "swap",
+              "{var:session_id}",
+              "{value:searchField.text}"
+            ]
           }
         },
         {
-          "shortcut": "⌘L",
+          "shortcut": "⌘C",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": [
+              "copy",
+              "{var:session_id}",
+              "plain"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘R",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": [
+              "refresh",
+              "{var:session_id}",
+              "{value:searchField.text}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘?",
           "action": {
             "type": "json",
-            "src": { "update": { "ids": { "amountField": { "focus": true } } } }
+            "src": "components/cheatsheet.json"
+          }
+        },
+        {
+          "shortcut": "⌘,",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": [
+              "settings",
+              "{var:session_id}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⎋",
+          "action": {
+            "type": "function",
+            "src": "mainWindow",
+            "args": "close"
           }
         },
         {
@@ -69,7 +137,11 @@
           "action": {
             "type": "script",
             "src": "scripts/run.sh",
-            "args": ["copy", "{var:session_id}", "formula"]
+            "args": [
+              "copy",
+              "{var:session_id}",
+              "formula"
+            ]
           }
         },
         {
@@ -90,7 +162,10 @@
           "action": {
             "type": "script",
             "src": "scripts/run.sh",
-            "args": ["init", "{var:launch_args}"]
+            "args": [
+              "init",
+              "{var:launch_args}"
+            ]
           }
         },
         {
@@ -98,19 +173,23 @@
           "action": {
             "type": "script",
             "src": "scripts/run.sh",
-            "args": ["cleanup", "{var:session_id}"]
+            "args": [
+              "cleanup",
+              "{var:session_id}"
+            ]
           }
         }
       ],
       "components": [
         {
-          "constraints": { "region": "centre" },
+          "constraints": {
+            "region": "centre"
+          },
           "type": "view",
           "layout": "border",
           "spacing": 12,
           "components": [
-            "{file:components/converter.json}",
-            "{file:components/board.json}"
+            "{file:components/converter.json}"
           ]
         },
         "{file:components/footer.json}"

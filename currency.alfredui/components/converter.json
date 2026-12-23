@@ -1,5 +1,7 @@
 {
-  "constraints": { "region": "centre" },
+  "constraints": {
+    "region": "centre"
+  },
   "type": "view",
   "layout": "border",
   "padding": 16,
@@ -8,7 +10,9 @@
   "background": "#FFFFFF",
   "components": [
     {
-      "constraints": { "region": "top" },
+      "constraints": {
+        "region": "top"
+      },
       "type": "view",
       "layout": "inline",
       "direction": "vertical",
@@ -20,138 +24,44 @@
           "spacing": 8,
           "components": [
             {
-              "constraints": { "region": "centre", "stretch": "horizontal", "position": "centre" },
+              "constraints": {
+                "region": "centre",
+                "stretch": "horizontal",
+                "position": "centre"
+              },
               "id": "rateMeta",
               "type": "label",
               "text": "● 正在获取汇率...",
               "colour": "#94A3B8",
-              "font": { "size": 11, "weight": "medium" }
+              "font": {
+                "size": 11,
+                "weight": "medium"
+              }
             },
             {
-              "constraints": { "region": "right", "position": "centre" },
-              "type": "view",
-              "layout": "inline",
-              "direction": "horizontal",
-              "spacing": 6,
-              "components": [
+              "constraints": {
+                "region": "right",
+                "position": "centre",
+                "size": {
+                  "width": 190,
+                  "height": 26
+                }
+              },
+              "type": "webkitview",
+              "src": "components/toolbar.html",
+              "events": [
                 {
-                  "constraints": { "size": { "width": 26, "height": 26 } },
-                  "type": "view",
-                  "layout": "stack",
-                  "cornerradius": 7,
-                  "background": "#F4F6F9",
-                  "components": [
-                    {
-                      "constraints": { "position": "centre" },
-                      "id": "swapBtn",
-                      "type": "button",
-                      "bordered": false,
-                      "shortcut": "⌘S",
-                      "font": { "size": 12, "weight": "medium" },
-                      "contenttintcolour": "#475569",
-                      "image": { "type": "symbol", "src": "arrow.up.arrow.down" },
-                      "tooltip": "互换源货币与目标货币 (⌘S)",
-                      "events": [
-                        {
-                          "triggers": "actioned",
-                          "action": {
-                            "type": "script",
-                            "src": "scripts/run.sh",
-                            "args": ["swap", "{var:session_id}", "{value:searchField.text}"]
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "constraints": { "size": { "width": 26, "height": 26 } },
-                  "type": "view",
-                  "layout": "stack",
-                  "cornerradius": 7,
-                  "background": "#F4F6F9",
-                  "components": [
-                    {
-                      "constraints": { "position": "centre" },
-                      "id": "copyBtn",
-                      "type": "button",
-                      "bordered": false,
-                      "shortcut": "⌘C",
-                      "font": { "size": 12, "weight": "medium" },
-                      "contenttintcolour": "#475569",
-                      "image": { "type": "symbol", "src": "square.on.square" },
-                      "tooltip": "复制换算数值 (⌘C)；按 ⌘⇧C 复制完整换算式",
-                      "events": [
-                        {
-                          "triggers": "actioned",
-                          "action": {
-                            "type": "script",
-                            "src": "scripts/run.sh",
-                            "args": ["copy", "{var:session_id}", "plain"]
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "constraints": { "size": { "width": 26, "height": 26 } },
-                  "type": "view",
-                  "layout": "stack",
-                  "cornerradius": 7,
-                  "background": "#F4F6F9",
-                  "components": [
-                    {
-                      "constraints": { "position": "centre" },
-                      "id": "refreshBtn",
-                      "type": "button",
-                      "bordered": false,
-                      "shortcut": "⌘R",
-                      "font": { "size": 12, "weight": "medium" },
-                      "contenttintcolour": "#475569",
-                      "image": { "type": "symbol", "src": "arrow.clockwise" },
-                      "tooltip": "刷新实时汇率 (⌘R)",
-                      "events": [
-                        {
-                          "triggers": "actioned",
-                          "action": {
-                            "type": "script",
-                            "src": "scripts/run.sh",
-                            "args": ["refresh", "{var:session_id}", "{value:searchField.text}"]
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "constraints": { "size": { "width": 26, "height": 26 } },
-                  "type": "view",
-                  "layout": "stack",
-                  "cornerradius": 7,
-                  "background": "#F4F6F9",
-                  "components": [
-                    {
-                      "constraints": { "position": "centre" },
-                      "id": "helpBtn",
-                      "type": "button",
-                      "bordered": false,
-                      "shortcut": "⌘?",
-                      "font": { "size": 12, "weight": "medium" },
-                      "contenttintcolour": "#475569",
-                      "image": { "type": "symbol", "src": "questionmark" },
-                      "tooltip": "快捷键与用法 (⌘?)",
-                      "events": [
-                        {
-                          "triggers": "actioned",
-                          "action": {
-                            "type": "json",
-                            "src": "components/cheatsheet.json"
-                          }
-                        }
-                      ]
-                    }
-                  ]
+                  "triggers": "changed",
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/run.sh",
+                    "args": [
+                      "toolbar",
+                      "{value:self.src}",
+                      "{var:session_id}",
+                      "{value:searchField.text}"
+                    ]
+                  }
                 }
               ]
             }
@@ -160,22 +70,43 @@
         {
           "type": "view",
           "layout": "border",
-          "padding": 12,
+          "padding": 0,
           "spacing": 8,
           "cornerradius": 12,
           "background": "#F7F8FA",
           "components": [
             {
-              "constraints": { "region": "left", "position": "centre", "size": { "width": 38 } },
+              "constraints": {
+                "region": "left",
+                "position": "centre",
+                "size": {
+                  "width": 38
+                },
+                "insets": {
+                  "left": 12
+                }
+              },
               "id": "fromSymbol",
               "type": "label",
               "text": "$",
               "textalign": "centre",
               "colour": "#64748B",
-              "font": { "size": 18, "weight": "medium", "monospaced": true }
+              "font": {
+                "size": 18,
+                "weight": "medium",
+                "monospaced": true
+              }
             },
             {
-              "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+              "constraints": {
+                "region": "centre",
+                "position": "centre",
+                "stretch": "horizontal",
+                "insets": {
+                  "top": 12,
+                  "bottom": 12
+                }
+              },
               "id": "amountField",
               "type": "textfield",
               "text": "",
@@ -186,15 +117,27 @@
               "background": null,
               "focus": true,
               "focusring": false,
-              "textinsets": { "horizontal": 0, "vertical": 0 },
-              "font": { "size": 27, "weight": "semibold", "monospaced": true },
+              "textinsets": {
+                "horizontal": 0,
+                "vertical": 0
+              },
+              "font": {
+                "size": 27,
+                "weight": "semibold",
+                "monospaced": true
+              },
               "events": [
                 {
                   "triggers": "changed",
                   "action": {
                     "type": "script",
                     "src": "scripts/run.sh",
-                    "args": ["amount", "{var:session_id}", "{value:self.text}", "{value:searchField.text}"]
+                    "args": [
+                      "amount",
+                      "{var:session_id}",
+                      "{value:self.text}",
+                      "{value:searchField.text}"
+                    ]
                   }
                 },
                 {
@@ -202,63 +145,115 @@
                   "action": {
                     "type": "script",
                     "src": "scripts/run.sh",
-                    "args": ["finish", "{var:session_id}"]
+                    "args": [
+                      "finish",
+                      "{var:session_id}"
+                    ]
                   }
                 }
               ]
             },
             {
-              "constraints": { "region": "right", "position": "centre" },
-              "id": "fromPicker",
-              "type": "picker",
-              "selected": "USD",
-              "items": [
-                { "text": "🇨🇳 CNY 人民币", "value": "CNY" },
-                { "text": "🇺🇸 USD 美元", "value": "USD" },
-                { "text": "🇭🇰 HKD 港币", "value": "HKD" },
-                { "text": "🇯🇵 JPY 日元", "value": "JPY" },
-                { "text": "🇪🇺 EUR 欧元", "value": "EUR" },
-                { "text": "🇬🇧 GBP 英镑", "value": "GBP" },
-                { "text": "🇸🇬 SGD 新币", "value": "SGD" },
-                { "text": "🇰🇷 KRW 韩元", "value": "KRW" },
-                { "text": "🇦🇺 AUD 澳元", "value": "AUD" },
-                { "text": "🇨🇦 CAD 加元", "value": "CAD" },
-                { "text": "🇨🇭 CHF 瑞郎", "value": "CHF" },
-                { "text": "🪙 TWD 台币", "value": "TWD" },
-                { "type": "separator" },
-                { "text": "🇲🇴 MOP 澳门元", "value": "MOP" },
-                { "text": "🇹🇭 THB 泰铢", "value": "THB" },
-                { "text": "🇲🇾 MYR 马币", "value": "MYR" },
-                { "text": "🇳🇿 NZD 纽币", "value": "NZD" },
-                { "text": "🇻🇳 VND 越南盾", "value": "VND" },
-                { "text": "🇮🇩 IDR 印尼盾", "value": "IDR" },
-                { "text": "🇵🇭 PHP 比索", "value": "PHP" },
-                { "text": "🇮🇳 INR 卢比", "value": "INR" },
-                { "text": "🇦🇪 AED 迪拉姆", "value": "AED" },
-                { "text": "🇸🇦 SAR 里亚尔", "value": "SAR" },
-                { "text": "🇷🇺 RUB 卢布", "value": "RUB" },
-                { "text": "🇹🇷 TRY 里拉", "value": "TRY" },
-                { "text": "🇧🇷 BRL 雷亚尔", "value": "BRL" },
-                { "text": "🇲🇽 MXN 墨比索", "value": "MXN" },
-                { "text": "🇸🇪 SEK 瑞典克朗", "value": "SEK" },
-                { "text": "🇳🇴 NOK 挪威克朗", "value": "NOK" },
-                { "text": "🇩🇰 DKK 丹麦克朗", "value": "DKK" },
-                { "text": "🇵🇱 PLN 兹罗提", "value": "PLN" },
-                { "text": "🇨🇿 CZK 捷克克朗", "value": "CZK" },
-                { "text": "🇭🇺 HUF 福林", "value": "HUF" },
-                { "text": "🇿🇦 ZAR 兰特", "value": "ZAR" },
-                { "text": "🇮🇱 ILS 谢克尔", "value": "ILS" },
-                { "text": "🇦🇷 ARS 阿比索", "value": "ARS" },
-                { "text": "🇨🇱 CLP 智利比索", "value": "CLP" }
-              ],
-              "events": [
+              "type": "view",
+              "layout": "stack",
+              "constraints": {
+                "region": "right",
+                "position": "centre",
+                "size": {
+                  "width": 154,
+                  "height": 52
+                },
+                "insets": {
+                  "right": 12
+                }
+              },
+              "components": [
                 {
-                  "triggers": "changed",
-                  "action": {
-                    "type": "script",
-                    "src": "scripts/run.sh",
-                    "args": ["set-from", "{var:session_id}", "{value:self.selected.value}", "{value:searchField.text}"]
+                  "id": "fromAnchor",
+                  "type": "view",
+                  "constraints": {
+                    "position": "bottom",
+                    "size": {
+                      "width": 154,
+                      "height": 1
+                    }
                   }
+                },
+                {
+                  "type": "view",
+                  "layout": "stack",
+                  "background": "#FFFFFF",
+                  "cornerradius": 8,
+                  "constraints": {
+                    "position": "centre",
+                    "size": {
+                      "width": 154,
+                      "height": 28
+                    }
+                  },
+                  "components": [
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "padding": 7,
+                      "spacing": 4,
+                      "components": [
+                        {
+                          "id": "fromLabel",
+                          "type": "label",
+                          "text": "🇺🇸 USD · 美元",
+                          "colour": "#334155",
+                          "font": {
+                            "size": 12,
+                            "weight": "medium"
+                          },
+                          "linebreak": "truncatetail",
+                          "constraints": {
+                            "region": "centre",
+                            "position": "centre",
+                            "stretch": "horizontal"
+                          }
+                        },
+                        {
+                          "type": "imageview",
+                          "opacity": 0.55,
+                          "image": {
+                            "type": "symbol",
+                            "src": "chevron.down"
+                          },
+                          "constraints": {
+                            "region": "right",
+                            "position": "centre",
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "fromBtn",
+                      "type": "button",
+                      "bordered": false,
+                      "text": "",
+                      "tooltip": "源币种",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/run.sh",
+                            "args": [
+                              "menu",
+                              "from",
+                              "{var:from_value}"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -270,102 +265,200 @@
           "spacing": 8,
           "components": [
             {
-              "constraints": { "region": "centre", "stretch": "horizontal", "position": "centre", "insets": { "left": 4 } },
+              "constraints": {
+                "region": "centre",
+                "stretch": "horizontal",
+                "position": "centre",
+                "insets": {
+                  "left": 4
+                }
+              },
               "id": "unitRateLabel",
               "type": "label",
               "text": "100 USD = — CNY",
               "colour": "#64748B",
-              "font": { "size": 12, "weight": "medium", "monospaced": true }
+              "font": {
+                "size": 12,
+                "weight": "medium",
+                "monospaced": true
+              }
             },
             {
-              "constraints": { "region": "right", "position": "centre", "size": { "width": 144 }, "insets": { "right": 4 } },
+              "constraints": {
+                "region": "right",
+                "position": "centre",
+                "size": {
+                  "width": 144
+                },
+                "insets": {
+                  "right": 4
+                }
+              },
               "id": "exprHintLabel",
               "type": "label",
               "text": "",
               "colour": "#059669",
               "textalign": "right",
-              "font": { "size": 11, "weight": "medium", "monospaced": true }
+              "font": {
+                "size": 11,
+                "weight": "medium",
+                "monospaced": true
+              }
             }
           ]
         },
         {
           "type": "view",
           "layout": "border",
-          "padding": 12,
+          "padding": 0,
           "spacing": 8,
           "cornerradius": 12,
           "background": "#EFFAF5",
           "components": [
             {
-              "constraints": { "region": "left", "position": "centre", "size": { "width": 38 } },
+              "constraints": {
+                "region": "left",
+                "position": "centre",
+                "size": {
+                  "width": 38
+                },
+                "insets": {
+                  "left": 12
+                }
+              },
               "id": "toSymbol",
               "type": "label",
               "text": "¥",
               "textalign": "centre",
               "colour": "#059669",
-              "font": { "size": 18, "weight": "medium", "monospaced": true }
+              "font": {
+                "size": 18,
+                "weight": "medium",
+                "monospaced": true
+              }
             },
             {
-              "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+              "constraints": {
+                "region": "centre",
+                "position": "centre",
+                "stretch": "horizontal",
+                "insets": {
+                  "top": 12,
+                  "bottom": 12
+                }
+              },
               "id": "resultValue",
               "type": "label",
               "text": "—",
               "colour": "#064E3B",
-              "font": { "size": 28, "weight": "bold", "monospaced": true },
+              "font": {
+                "size": 28,
+                "weight": "bold",
+                "monospaced": true
+              },
               "linebreak": "truncatetail"
             },
             {
-              "constraints": { "region": "right", "position": "centre" },
-              "id": "toPicker",
-              "type": "picker",
-              "selected": "CNY",
-              "items": [
-                { "text": "🇨🇳 CNY 人民币", "value": "CNY" },
-                { "text": "🇺🇸 USD 美元", "value": "USD" },
-                { "text": "🇭🇰 HKD 港币", "value": "HKD" },
-                { "text": "🇯🇵 JPY 日元", "value": "JPY" },
-                { "text": "🇪🇺 EUR 欧元", "value": "EUR" },
-                { "text": "🇬🇧 GBP 英镑", "value": "GBP" },
-                { "text": "🇸🇬 SGD 新币", "value": "SGD" },
-                { "text": "🇰🇷 KRW 韩元", "value": "KRW" },
-                { "text": "🇦🇺 AUD 澳元", "value": "AUD" },
-                { "text": "🇨🇦 CAD 加元", "value": "CAD" },
-                { "text": "🇨🇭 CHF 瑞郎", "value": "CHF" },
-                { "text": "🪙 TWD 台币", "value": "TWD" },
-                { "type": "separator" },
-                { "text": "🇲🇴 MOP 澳门元", "value": "MOP" },
-                { "text": "🇹🇭 THB 泰铢", "value": "THB" },
-                { "text": "🇲🇾 MYR 马币", "value": "MYR" },
-                { "text": "🇳🇿 NZD 纽币", "value": "NZD" },
-                { "text": "🇻🇳 VND 越南盾", "value": "VND" },
-                { "text": "🇮🇩 IDR 印尼盾", "value": "IDR" },
-                { "text": "🇵🇭 PHP 比索", "value": "PHP" },
-                { "text": "🇮🇳 INR 卢比", "value": "INR" },
-                { "text": "🇦🇪 AED 迪拉姆", "value": "AED" },
-                { "text": "🇸🇦 SAR 里亚尔", "value": "SAR" },
-                { "text": "🇷🇺 RUB 卢布", "value": "RUB" },
-                { "text": "🇹🇷 TRY 里拉", "value": "TRY" },
-                { "text": "🇧🇷 BRL 雷亚尔", "value": "BRL" },
-                { "text": "🇲🇽 MXN 墨比索", "value": "MXN" },
-                { "text": "🇸🇪 SEK 瑞典克朗", "value": "SEK" },
-                { "text": "🇳🇴 NOK 挪威克朗", "value": "NOK" },
-                { "text": "🇩🇰 DKK 丹麦克朗", "value": "DKK" },
-                { "text": "🇵🇱 PLN 兹罗提", "value": "PLN" },
-                { "text": "🇨🇿 CZK 捷克克朗", "value": "CZK" },
-                { "text": "🇭🇺 HUF 福林", "value": "HUF" },
-                { "text": "🇿🇦 ZAR 兰特", "value": "ZAR" },
-                { "text": "🇮🇱 ILS 谢克尔", "value": "ILS" },
-                { "text": "🇦🇷 ARS 阿比索", "value": "ARS" },
-                { "text": "🇨🇱 CLP 智利比索", "value": "CLP" }
-              ],
-              "events": [
+              "type": "view",
+              "layout": "stack",
+              "constraints": {
+                "region": "right",
+                "position": "centre",
+                "size": {
+                  "width": 154,
+                  "height": 52
+                },
+                "insets": {
+                  "right": 12
+                }
+              },
+              "components": [
                 {
-                  "triggers": "changed",
-                  "action": {
-                    "type": "script",
-                    "src": "scripts/run.sh",
-                    "args": ["set-to", "{var:session_id}", "{value:self.selected.value}", "{value:searchField.text}"]
+                  "id": "toAnchor",
+                  "type": "view",
+                  "constraints": {
+                    "position": "bottom",
+                    "size": {
+                      "width": 154,
+                      "height": 1
+                    }
                   }
+                },
+                {
+                  "type": "view",
+                  "layout": "stack",
+                  "background": "#FFFFFF",
+                  "cornerradius": 8,
+                  "constraints": {
+                    "position": "centre",
+                    "size": {
+                      "width": 154,
+                      "height": 28
+                    }
+                  },
+                  "components": [
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "padding": 7,
+                      "spacing": 4,
+                      "components": [
+                        {
+                          "id": "toLabel",
+                          "type": "label",
+                          "text": "🇨🇳 CNY · 人民币",
+                          "colour": "#334155",
+                          "font": {
+                            "size": 12,
+                            "weight": "medium"
+                          },
+                          "linebreak": "truncatetail",
+                          "constraints": {
+                            "region": "centre",
+                            "position": "centre",
+                            "stretch": "horizontal"
+                          }
+                        },
+                        {
+                          "type": "imageview",
+                          "opacity": 0.55,
+                          "image": {
+                            "type": "symbol",
+                            "src": "chevron.down"
+                          },
+                          "constraints": {
+                            "region": "right",
+                            "position": "centre",
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "toBtn",
+                      "type": "button",
+                      "bordered": false,
+                      "text": "",
+                      "tooltip": "目标币种",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/run.sh",
+                            "args": [
+                              "menu",
+                              "to",
+                              "{var:to_value}"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -374,47 +467,82 @@
       ]
     },
     {
-      "constraints": { "region": "centre" },
+      "constraints": {
+        "region": "centre"
+      },
       "type": "view",
       "layout": "border",
       "spacing": 6,
       "components": [
         {
-          "constraints": { "region": "top" },
+          "constraints": {
+            "region": "top"
+          },
           "type": "view",
           "layout": "border",
           "spacing": 8,
           "components": [
             {
-              "constraints": { "region": "left", "position": "centre", "size": { "width": 112 } },
+              "constraints": {
+                "region": "left",
+                "position": "centre",
+                "size": {
+                  "width": 112
+                }
+              },
               "id": "trendTitle",
               "type": "label",
               "text": "近 30 天",
               "colour": "#64748B",
-              "font": { "size": 11, "weight": "semibold" }
+              "font": {
+                "size": 11,
+                "weight": "semibold"
+              }
             },
             {
-              "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+              "constraints": {
+                "region": "centre",
+                "position": "centre",
+                "stretch": "horizontal"
+              },
               "id": "trendRange",
               "type": "label",
               "text": "",
               "colour": "#94A3B8",
-              "font": { "size": 11, "monospaced": true },
+              "font": {
+                "size": 11,
+                "monospaced": true
+              },
               "linebreak": "truncatetail"
             },
             {
-              "constraints": { "region": "right", "position": "centre", "size": { "width": 142 } },
+              "constraints": {
+                "region": "right",
+                "position": "centre",
+                "size": {
+                  "width": 142
+                }
+              },
               "id": "trendDelta",
               "type": "label",
               "text": "—",
               "colour": "#64748B",
               "textalign": "right",
-              "font": { "size": 11, "weight": "bold", "monospaced": true }
+              "font": {
+                "size": 11,
+                "weight": "bold",
+                "monospaced": true
+              }
             }
           ]
         },
         {
-          "constraints": { "region": "centre", "size": { "height": 136 } },
+          "constraints": {
+            "region": "centre",
+            "size": {
+              "height": 136
+            }
+          },
           "id": "trendChart",
           "type": "webkitview",
           "text": ""

@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+body { margin:0; display:flex; gap:6px; overflow:hidden; user-select:none }
+button {
+  display:grid; place-items:center; width:26px; height:26px; flex:none;
+  padding:0; border:0; border-radius:7px; background:#f4f6f9; color:#475569;
+  cursor:pointer; transition:background-color 100ms,color 100ms;
+}
+button:hover,button:focus-visible { background:#dcfce7; color:#047857 }
+button[value=close]:hover,button[value=close]:focus-visible { background:#ffe4e6; color:#be123c }
+button:active { filter:brightness(.94) }
+button:focus-visible { outline:1px solid currentColor; outline-offset:-2px }
+svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+@media (prefers-reduced-motion:reduce) { button { transition:none } }
+</style>
+<body>
+<script>
+const tools = [
+  ['swap','互换源货币与目标货币 (⌘S)','M7 20V4m-5 5 5-5 5 5m5-5v16m-5-5 5 5 5-5'],
+  ['copy','复制换算数值 (⌘C) · 复制完整换算式 (⌘⇧C)','M10 8h10q2 0 2 2v10q0 2-2 2H10q-2 0-2-2V10q0-2 2-2ZM16 5V4q0-2-2-2H4Q2 2 2 4v10q0 2 2 2h1'],
+  ['refresh','刷新实时汇率 (⌘R)','M16 6h-4a8 8 0 1 0 8 8M12 2l4 4-4 4'],
+  ['help','快捷键与用法 (⌘?)','M7 7a5 4.5 0 1 1 7 4.2Q12 12 12 15M12 20v.3'],
+];
+const controls = [
+  ['settings','货币设置 (⌘,)','M10 2h4l.6 3 1.9.9 2.6-1.3 2.1 3.5-2.3 2v3.8l2.3 2-2.1 3.5-2.6-1.3-1.9.9-.6 3h-4l-.6-3-1.9-.9-2.6 1.3-2.1-3.5 2.3-2v-3.8l-2.3-2 2.1-3.5 2.6 1.3L9.4 5ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0'],
+  ['close','关闭窗口 (Esc)','M5.5 5.5l13 13M5.5 18.5l13-13'],
+];
+// Alfred observes URL changes. A sequence number keeps repeated clicks distinct.
+let sequence = 0;
+function render() {
+  document.body.replaceChildren();
+  for (const [action,title,path] of [...tools, ...controls]) {
+    const button = document.createElement('button');
+    button.value = action;
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+    button.onmousedown = event => event.preventDefault();
+    button.onclick = () => { location.hash = action + '-' + ++sequence; };
+    document.body.append(button);
+  }
+}
+render();
+</script>

@@ -1,5 +1,10 @@
 {
-  "constraints": { "region": "right", "size": { "width": 292 } },
+  "constraints": {
+    "region": "right",
+    "size": {
+      "width": 292
+    }
+  },
   "type": "view",
   "layout": "border",
   "padding": 14,
@@ -8,13 +13,20 @@
   "background": "#FFFFFF",
   "components": [
     {
-      "constraints": { "region": "top", "size": { "height": 30 } },
+      "constraints": {
+        "region": "top",
+        "size": {
+          "height": 30
+        }
+      },
       "type": "view",
       "layout": "border",
       "spacing": 8,
       "components": [
         {
-          "constraints": { "region": "centre" },
+          "constraints": {
+            "region": "centre"
+          },
           "type": "view",
           "layout": "border",
           "padding": 6,
@@ -23,61 +35,63 @@
           "background": "#F5F6F8",
           "components": [
             {
-              "constraints": { "region": "left", "position": "centre", "size": { "width": 13, "height": 13 } },
+              "constraints": {
+                "region": "left",
+                "position": "centre",
+                "size": {
+                  "width": 13,
+                  "height": 13
+                }
+              },
               "type": "imageview",
               "resize": "fit",
               "opacity": 0.4,
-              "image": { "type": "symbol", "src": "magnifyingglass" }
+              "image": {
+                "type": "symbol",
+                "src": "magnifyingglass"
+              }
             },
             {
-              "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+              "constraints": {
+                "region": "centre",
+                "position": "centre",
+                "stretch": "horizontal"
+              },
               "id": "searchField",
               "type": "textfield",
               "colour": "#0F172A",
-              "placeholder": "搜索币种 · ⌘F",
+              "placeholder": "搜索常用货币 · ⌘F",
               "placeholdercolour": "#94A3B8",
               "bordered": false,
               "background": null,
               "focusring": false,
-              "textinsets": { "horizontal": 0, "vertical": 0 },
-              "font": { "size": 12 },
+              "textinsets": {
+                "horizontal": 0,
+                "vertical": 0
+              },
+              "font": {
+                "size": 12
+              },
               "events": [
                 {
                   "triggers": "changed",
-                  "action": { "type": "function", "src": "currencyList", "args": "filterdata" }
+                  "action": {
+                    "type": "function",
+                    "src": "currencyList",
+                    "args": "filterdata"
+                  }
                 },
                 {
                   "triggers": "actioned",
                   "action": {
                     "type": "script",
                     "src": "scripts/run.sh",
-                    "args": ["finish", "{var:session_id}", "{value:currencyList.selected.uid}"]
+                    "args": [
+                      "finish",
+                      "{var:session_id}",
+                      "{value:currencyList.selected.uid}"
+                    ]
                   }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "constraints": { "region": "right", "position": "centre", "size": { "width": 30, "height": 30 } },
-          "type": "view",
-          "layout": "stack",
-          "cornerradius": 9,
-          "background": "#F5F6F8",
-          "components": [
-            {
-              "constraints": { "position": "centre", "size": { "width": 30, "height": 30 } },
-              "id": "closeBtn",
-              "type": "button",
-              "bordered": false,
-              "font": { "size": 12, "weight": "medium" },
-              "contenttintcolour": "#475569",
-              "image": { "type": "symbol", "src": "xmark" },
-              "tooltip": "关闭窗口 (Esc)",
-              "events": [
-                {
-                  "triggers": "actioned",
-                  "action": { "type": "function", "src": "mainWindow", "args": "close" }
                 }
               ]
             }
@@ -86,13 +100,18 @@
       ]
     },
     {
-      "constraints": { "region": "centre" },
+      "constraints": {
+        "region": "centre"
+      },
       "id": "currencyList",
       "type": "dataview",
       "placeholder": "未找到匹配的货币",
       "spacing": 2,
       "behaviour": {
-        "selection": { "wrap": "vertical" }
+        "selection": {
+          "wrap": "vertical",
+          "allowempty": true
+        }
       },
       "shortcuts": [
         {
@@ -100,7 +119,11 @@
           "action": {
             "type": "script",
             "src": "scripts/run.sh",
-            "args": ["finish", "{var:session_id}", "{value:currencyList.selected.uid}"]
+            "args": [
+              "finish",
+              "{var:session_id}",
+              "{value:currencyList.selected.uid}"
+            ]
           }
         }
       ],
@@ -110,7 +133,11 @@
           "action": {
             "type": "script",
             "src": "scripts/run.sh",
-            "args": ["select", "{var:session_id}", "{value:self.selected.uid}"]
+            "args": [
+              "select",
+              "{var:session_id}",
+              "{value:self.selected.uid}"
+            ]
           }
         }
       ],
@@ -137,14 +164,27 @@
           "cornerradius": 9,
           "components": [
             {
-              "constraints": { "region": "left", "position": "centre", "size": { "width": 26, "height": 26 } },
+              "constraints": {
+                "region": "left",
+                "position": "centre",
+                "size": {
+                  "width": 26,
+                  "height": 26
+                }
+              },
               "id": "cellFlag",
               "type": "label",
               "textalign": "centre",
-              "font": { "size": 19 }
+              "font": {
+                "size": 19
+              }
             },
             {
-              "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+              "constraints": {
+                "region": "centre",
+                "position": "centre",
+                "stretch": "horizontal"
+              },
               "type": "view",
               "layout": "inline",
               "direction": "vertical",
@@ -154,23 +194,35 @@
                   "id": "cellCode",
                   "type": "label",
                   "colour": "#0F172A",
-                  "font": { "size": 13, "weight": "semibold" }
+                  "font": {
+                    "size": 13,
+                    "weight": "semibold"
+                  }
                 },
                 {
                   "id": "cellName",
                   "type": "label",
-                  "font": { "size": 10 },
+                  "font": {
+                    "size": 10
+                  },
                   "colour": "#94A3B8",
                   "linebreak": "truncatetail"
                 }
               ]
             },
             {
-              "constraints": { "region": "right", "position": "centre" },
+              "constraints": {
+                "region": "right",
+                "position": "centre"
+              },
               "id": "cellAmount",
               "type": "label",
               "colour": "#0F172A",
-              "font": { "size": 13, "weight": "semibold", "monospaced": true },
+              "font": {
+                "size": 13,
+                "weight": "semibold",
+                "monospaced": true
+              },
               "textalign": "right"
             }
           ]

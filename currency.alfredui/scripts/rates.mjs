@@ -156,7 +156,39 @@ export function convertAmount(amount, fromCode, toCode, usdRates) {
 }
 
 /**
- * Fetch 30-day historical rate series from Frankfurter (ECB) for a given pair.
+ * Synchronously inspect local per-pair history cache without touching the network.
+ * Returns { status: 'ready' | 'loading', history }.
+ */
+export function getCachedPairHistory(fromCode, toCode) {
+  const from = String(fromCode || 'USD').toUpperCase();
+  const to = String(toCode || 'CNY').toUpperCase();
+
+  if (from === to) {
+    return { status: 'ready', history: { supported: false, reason: '相同币种', points: [] } };
+  }
+
+  const fromInfo = CURRENCY_MAP.get(from);
+  const toInfo = CURRENCY_MAP.get(to);
+  if (!fromInfo?.ecb || !toInfo?.ecb) {
+    return { status: 'ready', history: { supported: false, reason: '该币种暂无 ECB 历史曲线', points: [] } };
+  }
+
+  const cacheFile = path.join(HISTORY_CACHE_DIR, `${from}-${to}.json`);
+  const cached = readJsonSafe(cacheFile);
+  const now = Date.now();
+
+  if (cached && Array.isArray(cached.points) && cached.points.length >= 2 && (now - cached.fetchedAt) < HISTORY_TTL_MS) {
+    return { status: 'ready', history: cached };
+  }
+
+  return {
+    status: 'loading',
+    history: { supported: false, loading: true, from, to, points: [] },
+  };
+}
+
+/**
+ * Fetch 30-day historical rate series from Frankfurter (ECB) on demand for a given pair.
  * Returns { supported: boolean, points: [{ date, value }], min, max, avg, deltaPct }
  */
 export async function getPairHistory(fromCode, toCode, { forceRefresh = false } = {}) {

@@ -1,49 +1,89 @@
 {
   "sheet": {
+    "id": "cheatsheet",
+    "closeonescape": false,
     "root": {
       "type": "view",
       "appearance": "light",
       "background": "#FFFFFF",
-      "layout": "form",
-      "padding": 28,
-      "spacing": 6,
+      "layout": "border",
+      "padding": 14,
+      "spacing": 10,
       "components": [
-        { "type": "label", "text": "↩", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "复制换算结果并关闭窗口（可开启自动粘贴）", "colour": "#334155" },
-
-        { "type": "label", "text": "⌘⇧↩", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "复制完整换算式（如 100 USD = 670.73 CNY）并关闭", "colour": "#334155" },
-
-        { "type": "label", "text": "⌘C", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "仅复制换算数值（不关闭窗口）", "colour": "#334155" },
-
-        { "type": "label", "text": "⌘⇧C", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "仅复制完整换算式（不关闭窗口）", "colour": "#334155" },
-
-        { "constraints": { "size": { "width": 72, "height": 12 } } }, {},
-
-        { "type": "label", "text": "⌘S", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "一键互换源货币与目标货币", "colour": "#334155" },
-
-        { "type": "label", "text": "↑ / ↓", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "在右侧多币种榜单中快速切换待换算的源货币及 30 天走势", "colour": "#334155" },
-
-        { "type": "label", "text": "⌘F", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "聚焦右侧搜索框（支持代码、中文、英文、别名）", "colour": "#334155" },
-
-        { "type": "label", "text": "⌘L", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "返回并聚焦金额输入框", "colour": "#334155" },
-
-        { "type": "label", "text": "⌘R", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "强制刷新最新实时汇率与 30 天历史走势", "colour": "#334155" },
-
-        { "type": "label", "text": "⎋", "colour": "#0F172A", "font": { "weight": "semibold", "monospaced": true } },
-        { "type": "label", "text": "关闭此说明页 / 退出汇率换算", "colour": "#334155" },
-
-        { "constraints": { "size": { "height": 12 } } }, {},
-
-        { "type": "label", "text": "智能输入", "font": { "weight": "semibold" }, "colour": "#059669" },
-        { "type": "label", "text": "支持算式 199*3、120+80、简写 2.5k / 1.5w；启动支持 cc $99、cc 500日元换美元", "colour": "#334155" }
+        {
+          "type": "webkitview",
+          "src": "components/cheatsheet.html",
+          "constraints": {
+            "region": "centre",
+            "size": {
+              "width": 540,
+              "height": 318
+            }
+          }
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "constraints": {
+            "region": "bottom"
+          },
+          "components": [
+            {
+              "type": "label",
+              "text": "按 ⎋ 或点击关闭退出此说明页",
+              "colour": "#94A3B8",
+              "font": {
+                "size": 11
+              },
+              "constraints": {
+                "region": "left",
+                "position": "centre",
+                "insets": {
+                  "left": 2
+                }
+              }
+            },
+            {
+              "type": "button",
+              "id": "closeCheatsheet",
+              "text": "关闭",
+              "constraints": {
+                "region": "right",
+                "position": "centre",
+                "size": {
+                  "width": 68,
+                  "height": 26
+                }
+              },
+              "events": [
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "json",
+                    "src": {
+                      "sheet": {
+                        "close": "cheatsheet"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "shortcuts": [
+        {
+          "shortcut": "⎋",
+          "action": {
+            "type": "json",
+            "src": {
+              "sheet": {
+                "close": "cheatsheet"
+              }
+            }
+          }
+        }
       ]
     }
   }

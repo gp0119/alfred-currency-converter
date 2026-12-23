@@ -1,3 +1,4 @@
+import { readPreferences, savePreferences, settingsSheet, resetSettings, draftSelection, formatCurrencyLabel } from './preferences.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,13 +10,13 @@ import {
   getCurrencyInfo,
   formatAmount,
   formatPlainNumber,
-  formatRate,
   evaluateAmountExpression,
   parseLaunchQuery,
 } from './currencies.mjs';
 import {
   getRates,
   convertAmount,
+  getCachedPairHistory,
   getPairHistory,
   formatTimestampLocal,
 } from './rates.mjs';
@@ -26,6 +27,37 @@ const MUTED_COLOUR = '#94A3B8';
 const UP_COLOUR = '#059669';
 const DOWN_COLOUR = '#E11D48';
 const WARN_COLOUR = '#D97706';
+
+function handleMenu(args) {
+  const [key, selectedRaw, other] = args;
+  const editing = Boolean(other);
+  if (key !== 'from' && key !== 'to') return out({});
+  const selected = String(selectedRaw || '').trim().toUpperCase();
+  const cmd = key === 'from' ? 'set-from' : 'set-to';
+
+  const codes = editing ? CURRENCIES.map(c => c.code) : readPreferences().pinned;
+  const menu = codes.map(code => ({
+    type: 'text',
+    text: formatCurrencyLabel(code),
+    state: code === selected ? 'on' : 'off',
+    action: editing ? {
+      type: 'json', src: draftSelection(key, code, selected, other),
+    } : {
+      type: 'script',
+      src: 'scripts/run.sh',
+      args: [cmd, '{var:session_id}', code, '{value:searchField.text}'],
+    },
+  }));
+  if (!menu.length) {
+    menu.push({
+      type: 'text',
+      text: '添加常用货币…',
+      action: { type: 'script', src: 'scripts/run.sh', args: ['settings', '{var:session_id}'] },
+    });
+  }
+
+  out({ popupmenu: { src: `${editing ? 'draft_' : ''}${key}Anchor`, menu } });
+}
 
 function out(obj) {
   process.stdout.write(JSON.stringify(obj));
@@ -48,8 +80,8 @@ function getBoardSelectedUid(state) {
 
 function getDefaultHint(state) {
   return getBoardMode(state) === 'pick-target'
-    ? '↩ 复制并关闭  ·  ⌘S 切外币折人民币  ·  ⌘F 搜索  ·  ↑↓ 切币种'
-    : '↩ 复制并关闭  ·  ⌘S 切人民币换外币  ·  ⌘F 搜索  ·  ↑↓ 切币种';
+    ? '↩ 复制并关闭  ·  ⌘S 切外币折人民币  ·  ⌘R 刷新  ·  ⌘? 快捷键'
+    : '↩ 复制并关闭  ·  ⌘S 切人民币换外币  ·  ⌘R 刷新  ·  ⌘? 快捷键';
 }
 
 function sessionFileFor(sessionId) {
@@ -76,51 +108,38 @@ function writeSession(sessionId, state) {
   fs.renameSync(tmp, file);
 }
 
-function parsePinnedList(raw) {
-  const fallback = ['CNY', 'USD', 'HKD', 'JPY', 'EUR', 'GBP', 'SGD', 'KRW', 'AUD', 'CAD', 'CHF', 'TWD', 'MOP', 'THB', 'MYR', 'NZD'];
-  const s = String(raw || '').trim();
-  if (!s) return fallback;
-  const parsed = s
-    .split(/[\s,;|]+/)
-    .map((x) => x.trim().toUpperCase())
-    .filter((code) => CURRENCY_MAP.has(code));
-  return parsed.length > 0 ? [...new Set(parsed)] : fallback;
-}
-
-function getOrderedCurrencies(state) {
-  const mode = getBoardMode(state);
-  const excludeCode = mode === 'pick-target' ? state.from : state.to;
-  const activeCode = mode === 'pick-target' ? state.to : state.from;
-
-  const pinnedSet = new Set(state.pinned);
-  const pinned = [];
-  for (const code of state.pinned) {
-    if (code === excludeCode) continue;
-    const info = CURRENCY_MAP.get(code);
-    if (info) pinned.push(info);
+function handleSaveSettings([sessionId, value, from, to]) {
+  const state = readSession(sessionId);
+  if (!state) return out({});
+  try {
+    const payload = value?.split('#prefs=')[1];
+    if (payload === undefined) throw new Error('未能读取设置，请重新打开');
+    const pinned = payload ? decodeURIComponent(payload).split(',') : [];
+    savePreferences({ from, to, pinned });
+    state.pinned = pinned;
+    writeSession(sessionId, state);
+  } catch (err) {
+    return out({ update: { ids: { settingsError: { text: err.message } } } });
   }
-  const rest = CURRENCIES.filter((c) => c.code !== excludeCode && !pinnedSet.has(c.code));
-  const combined = [...pinned, ...rest];
-
-  // Keep active non-pinned currency visible at the top
-  if (activeCode && activeCode !== excludeCode && !pinnedSet.has(activeCode)) {
-    const idx = combined.findIndex((c) => c.code === activeCode);
-    if (idx > 0) {
-      const [item] = combined.splice(idx, 1);
-      combined.unshift(item);
-    }
-  }
-  return combined;
+  out({
+    sheet: { close: 'preferences' },
+    update: { ids: {
+      currencyList: buildBoardUpdate(state),
+      statusLabel: { text: '已保存 · 默认币种下次打开时生效', colour: ACCENT_COLOUR },
+    } },
+    functions: { ids: { currencyList: 'filterdata' } },
+  });
 }
 
 function buildBoardRows(state) {
-  const ordered = getOrderedCurrencies(state);
+  const exclude = getBoardMode(state) === 'pick-target' ? state.from : state.to;
   const mode = getBoardMode(state);
   const amount = state.amount;
   const rates = state.rates;
   const toInfo = getCurrencyInfo(state.to);
 
-  return ordered.map((c) => {
+  return state.pinned.filter(code => code !== exclude).map(code => {
+    const c = CURRENCY_MAP.get(code);
     const matchStr = `${c.code} ${c.zh} ${c.en} ${c.symbol} ${c.aliases.join(' ')}`;
 
     let formattedVal;
@@ -180,6 +199,8 @@ function buildHeroUpdates(state) {
 
   return {
     ids: {
+      fromLabel: { text: formatCurrencyLabel(state.from) },
+      toLabel: { text: formatCurrencyLabel(state.to) },
       fromSymbol: { text: fromInfo.symbol },
       toSymbol: { text: toInfo.symbol },
       resultValue: { text: formattedResult },
@@ -191,6 +212,8 @@ function buildHeroUpdates(state) {
       },
     },
     variables: {
+      from_value: state.from,
+      to_value: state.to,
       copy_plain: plainResult,
       copy_formula: formula,
     },
@@ -200,6 +223,18 @@ function buildHeroUpdates(state) {
 function buildTrendUpdates(state, history) {
   const chartHtml = renderTrendChartHtml(history);
   const title = `近 30 天 · ${state.from}/${state.to}`;
+
+  if (history?.loading) {
+    return {
+      trendTitle: { text: title },
+      trendRange: { text: '' },
+      trendDelta: {
+        text: '加载中...',
+        colour: MUTED_COLOUR,
+      },
+      trendChart: { text: chartHtml },
+    };
+  }
 
   if (!history?.supported || !history.points?.length) {
     return {
@@ -240,20 +275,36 @@ function buildTrendUpdates(state, history) {
   };
 }
 
-function buildBoardUpdate(state) {
+function buildTrendSection(state) {
+  const { status, history } = getCachedPairHistory(state.from, state.to);
   return {
-    data: {
-      src: buildBoardRows(state),
-      select: getBoardSelectedUid(state),
-    },
+    needsFetch: status === 'loading',
+    trend: buildTrendUpdates(state, history),
+  };
+}
+
+function buildHistoryPulse(sessionId) {
+  return {
+    src: 'scripts/run.sh',
+    args: ['load-history', sessionId],
+    interval: 0,
+    now: true,
+  };
+}
+
+function buildBoardUpdate(state) {
+  const rows = buildBoardRows(state);
+  const active = getBoardSelectedUid(state);
+  return {
+    data: { src: rows },
+    select: rows.some(row => row.uid === active) ? active : '',
+    placeholder: rows.length ? '未找到匹配的常用货币' : '请在设置中添加其他常用货币',
   };
 }
 
 async function handleInit(args) {
   const rawQuery = args[0] || process.env.launch_args || '';
-  const defaultFrom = String(process.env.default_from || 'USD').trim().toUpperCase();
-  const defaultTo = String(process.env.default_to || 'CNY').trim().toUpperCase();
-  const pinned = parsePinnedList(process.env.pinned_currencies);
+  const { from: defaultFrom, to: defaultTo, pinned } = readPreferences();
 
   const parsed = parseLaunchQuery(rawQuery, defaultFrom, defaultTo);
   const evaled = parsed.hasExplicitAmount
@@ -261,10 +312,7 @@ async function handleInit(args) {
     : { ok: true, value: 100, isExpression: false };
   const sessionId = crypto.randomBytes(6).toString('hex');
 
-  const [rateRes, history] = await Promise.all([
-    getRates({ forceRefresh: false }),
-    getPairHistory(parsed.from, parsed.to, { forceRefresh: false }),
-  ]);
+  const rateRes = await getRates({ forceRefresh: false });
 
   const state = {
     sessionId,
@@ -283,9 +331,9 @@ async function handleInit(args) {
   writeSession(sessionId, state);
 
   const hero = buildHeroUpdates(state);
-  const trend = buildTrendUpdates(state, history);
+  const { needsFetch, trend } = buildTrendSection(state);
 
-  out({
+  const response = {
     variables: {
       session_id: sessionId,
       ...hero.variables,
@@ -295,8 +343,6 @@ async function handleInit(args) {
         amountField: parsed.hasExplicitAmount
           ? { text: state.amountText }
           : { text: '', focus: true },
-        fromPicker: { selected: state.from },
-        toPicker: { selected: state.to },
         ...hero.ids,
         ...trend,
         currencyList: {
@@ -309,7 +355,11 @@ async function handleInit(args) {
         },
       },
     },
-  });
+  };
+  if (needsFetch) {
+    response.pulse = buildHistoryPulse(sessionId);
+  }
+  out(response);
 }
 
 async function handleAmount(args) {
@@ -364,17 +414,14 @@ async function handleSetFrom(args) {
   if (!CURRENCY_MAP.has(newFrom) || newFrom === state.from) return out({});
 
   const prevFrom = state.from;
-  let toChanged = false;
   state.from = newFrom;
   if (state.to === newFrom) {
     state.to = prevFrom;
-    toChanged = true;
   }
   writeSession(sessionId, state);
 
-  const history = await getPairHistory(state.from, state.to);
   const hero = buildHeroUpdates(state);
-  const trend = buildTrendUpdates(state, history);
+  const { needsFetch, trend } = buildTrendSection(state);
 
   const ids = {
     ...hero.ids,
@@ -385,14 +432,14 @@ async function handleSetFrom(args) {
       colour: MUTED_COLOUR,
     },
   };
-  if (toChanged) {
-    ids.toPicker = { selected: state.to };
-  }
 
   const response = {
     variables: hero.variables,
     update: { ids },
   };
+  if (needsFetch) {
+    response.pulse = buildHistoryPulse(sessionId);
+  }
   if (filterText && String(filterText).trim()) {
     response.functions = { ids: { currencyList: 'filterdata' } };
   }
@@ -407,17 +454,14 @@ async function handleSetTo(args) {
   const newTo = String(newToRaw || '').trim().toUpperCase();
   if (!CURRENCY_MAP.has(newTo) || newTo === state.to) return out({});
 
-  let fromChanged = false;
   if (newTo === state.from) {
     state.from = state.to;
-    fromChanged = true;
   }
   state.to = newTo;
   writeSession(sessionId, state);
 
-  const history = await getPairHistory(state.from, state.to);
   const hero = buildHeroUpdates(state);
-  const trend = buildTrendUpdates(state, history);
+  const { needsFetch, trend } = buildTrendSection(state);
 
   const ids = {
     ...hero.ids,
@@ -428,14 +472,14 @@ async function handleSetTo(args) {
       colour: MUTED_COLOUR,
     },
   };
-  if (fromChanged) {
-    ids.fromPicker = { selected: state.from };
-  }
 
   const response = {
     variables: hero.variables,
     update: { ids },
   };
+  if (needsFetch) {
+    response.pulse = buildHistoryPulse(sessionId);
+  }
   if (filterText && String(filterText).trim()) {
     response.functions = { ids: { currencyList: 'filterdata' } };
   }
@@ -448,7 +492,7 @@ async function handleSelectBoard(args) {
   if (!state) return out({});
 
   const uid = String(uidRaw || '').trim().toUpperCase();
-  if (!uid || !CURRENCY_MAP.has(uid)) return out({});
+  if (!uid || !state.pinned.includes(uid)) return out({});
 
   const prevMode = getBoardMode(state);
   const activeUid = getBoardSelectedUid(state);
@@ -472,14 +516,11 @@ async function handleSelectBoard(args) {
   }
   writeSession(sessionId, state);
 
-  const history = await getPairHistory(state.from, state.to);
   const hero = buildHeroUpdates(state);
-  const trend = buildTrendUpdates(state, history);
+  const { needsFetch, trend } = buildTrendSection(state);
   const modeChanged = getBoardMode(state) !== prevMode;
 
   const ids = {
-    fromPicker: { selected: state.from },
-    toPicker: { selected: state.to },
     ...hero.ids,
     ...trend,
     statusLabel: {
@@ -492,10 +533,14 @@ async function handleSelectBoard(args) {
     ids.currencyList = buildBoardUpdate(state);
   }
 
-  out({
+  const response = {
     variables: hero.variables,
     update: { ids },
-  });
+  };
+  if (needsFetch) {
+    response.pulse = buildHistoryPulse(sessionId);
+  }
+  out(response);
 }
 
 async function handleSwap(args) {
@@ -508,9 +553,8 @@ async function handleSwap(args) {
   state.to = prevFrom;
   writeSession(sessionId, state);
 
-  const history = await getPairHistory(state.from, state.to);
   const hero = buildHeroUpdates(state);
-  const trend = buildTrendUpdates(state, history);
+  const { needsFetch, trend } = buildTrendSection(state);
 
   const modeHint = getBoardMode(state) === 'pick-target'
     ? `⇄ 已切为：人民币 → 外币 (${state.from} → ${state.to})`
@@ -520,8 +564,6 @@ async function handleSwap(args) {
     variables: hero.variables,
     update: {
       ids: {
-        fromPicker: { selected: state.from },
-        toPicker: { selected: state.to },
         ...hero.ids,
         ...trend,
         currencyList: buildBoardUpdate(state),
@@ -532,11 +574,44 @@ async function handleSwap(args) {
       },
     },
   };
-
+  if (needsFetch) {
+    response.pulse = buildHistoryPulse(sessionId);
+  }
   if (filterText && String(filterText).trim()) {
     response.functions = { ids: { currencyList: 'filterdata' } };
   }
   out(response);
+}
+
+async function handleLoadHistory(args) {
+  const [sessionId] = args;
+  let state = readSession(sessionId);
+  if (!state) return out({});
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const targetFrom = state.from;
+    const targetTo = state.to;
+    const history = await getPairHistory(targetFrom, targetTo, { forceRefresh: false });
+
+    const latest = readSession(sessionId);
+    if (!latest) return out({});
+
+    if (latest.from === targetFrom && latest.to === targetTo) {
+      return out({
+        update: {
+          ids: buildTrendUpdates(latest, history),
+        },
+      });
+    }
+
+    const nextCheck = getCachedPairHistory(latest.from, latest.to);
+    if (nextCheck.status !== 'loading') {
+      return out({});
+    }
+    state = latest;
+  }
+
+  return out({});
 }
 
 async function handlePreset(args) {
@@ -688,9 +763,32 @@ function handleCleanup(args) {
   out({});
 }
 
+function handleToolbar([url, sessionId, filter]) {
+  const action = url?.match(/#([a-z]+)-[0-9]+$/)?.[1];
+  switch (action) {
+    case 'swap': return handleSwap([sessionId, filter]);
+    case 'copy': return handleCopy([sessionId, 'plain']);
+    case 'refresh': return handleRefresh([sessionId, filter]);
+    case 'help': return out(JSON.parse(fs.readFileSync(new URL('../components/cheatsheet.json', import.meta.url), 'utf8')));
+    case 'settings': return out(settingsSheet(sessionId));
+    case 'close': return out({ functions: { ids: { mainWindow: 'close' } } });
+    default: return out({});
+  }
+}
+
 async function main() {
   const [cmd, ...args] = process.argv.slice(2);
   switch (cmd) {
+    case 'toolbar':
+      return handleToolbar(args);
+    case 'settings':
+      return out(settingsSheet(args[0]));
+    case 'reset-settings':
+      return out(resetSettings());
+    case 'save-settings':
+      return handleSaveSettings(args);
+    case 'menu':
+      return handleMenu(args);
     case 'init':
       return handleInit(args);
     case 'amount':
@@ -707,6 +805,8 @@ async function main() {
       return handlePreset(args);
     case 'refresh':
       return handleRefresh(args);
+    case 'load-history':
+      return handleLoadHistory(args);
     case 'copy':
       return handleCopy(args);
     case 'finish':
